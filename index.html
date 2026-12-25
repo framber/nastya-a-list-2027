@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Снежный кадр — аниме для Насти</title>
+  <meta name="description" content="Личная аниме-библиотека в подарок на Новый год">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Golos+Text:wght@400;500;600;700&family=Caveat:wght@500;700&family=Shippori+Mincho:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <header class="topbar" id="topbar" hidden>
+    <div class="topbar__inner">
+      <a class="topbar__logo" href="#/menu" aria-label="Снежный кадр — в меню">
+        <span class="topbar__logo-snow">❄</span> Снежный кадр
+      </a>
+      <nav class="topbar__nav" aria-label="Основная навигация">
+        <a href="#/menu">Главная</a>
+        <a href="#/catalog/all">Каталог</a>
+        <a href="#/quiz">Квиз</a>
+        <a href="#/favorites">Мой список</a>
+      </nav>
+      <button class="topbar__gift" id="giftBtn" type="button" title="Открыть подарок заново">💌</button>
+    </div>
+  </header>
+
+  <main id="app" class="app" aria-live="polite"></main>
+
+  <footer class="footer" id="footer" hidden>
+    <div class="card-postcard" id="postcard"></div>
+    <p class="footer__note">Сделано с вниманием · данные живут только в твоём браузере</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
