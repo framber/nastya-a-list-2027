@@ -250,12 +250,28 @@
   }
 
   /* ---------- Избранное ---------- */
+  function updateFavUI(id) {
+    const fav = state.favorites.includes(id);
+    const sel = '[data-fav="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]';
+    Array.from(document.querySelectorAll(sel)).forEach((b) => {
+      if (b.classList.contains("fav-btn")) {
+        b.classList.toggle("is-fav", fav);
+        b.setAttribute("aria-pressed", fav ? "true" : "false");
+        b.setAttribute("aria-label", fav ? "Убрать из избранного" : "Добавить в избранное");
+      } else {
+        b.textContent = fav ? "В избранном" : "В избранное";
+        b.classList.toggle("btn--primary", fav);
+        b.classList.toggle("btn--soft", !fav);
+      }
+    });
+  }
+
   function toggleFavorite(id) {
     const idx = state.favorites.indexOf(id);
     if (idx === -1) {
       state.favorites.push(id);
       save();
-      rerender();
+      if (document.querySelectorAll(".fav-item").length) rerender(); else updateFavUI(id);
       showToast("Добавлено в избранное");
     } else {
       removeFavorite(id);
@@ -267,11 +283,11 @@
     if (idx === -1) return;
     state.favorites.splice(idx, 1);
     save();
-    rerender();
+    if (document.querySelectorAll(".fav-item").length) rerender(); else updateFavUI(id);
     showToast("Убрано из избранного", "Вернуть", () => {
       state.favorites.splice(Math.min(idx, state.favorites.length), 0, id);
       save();
-      rerender();
+      if (document.querySelectorAll(".fav-item").length) rerender(); else updateFavUI(id);
     });
   }
 
@@ -340,7 +356,7 @@
     app.innerHTML = `
       <section class="screen welcome">
         ${garlandHTML()}
-        <span class="welcome__badge">${esc(SF_CONFIG.greeting)}</span>
+        <span class="welcome__badge">${esc(SF_CONFIG.greeting)} · ${SF_CONFIG.newYear}</span>
         <div class="welcome__card">
           <span class="welcome__emoji">${svgIcon("gift", 46)}</span>
           <h1>${esc(SF_CONFIG.greeting)},<br><span class="welcome__name">${name}</span>!</h1>
@@ -650,10 +666,13 @@
     const quote = t.comment
       ? `<blockquote class="quote">«${esc(t.comment)}»<span class="quote__author">— ${esc(SF_CONFIG.sender)}</span></blockquote>`
       : "";
+    const fromFav = location.hash.split("/").includes("fav");
+    const backHref = fromFav ? "#/favorites" : "#/catalog";
+    const backLabel = fromFav ? "← В мой список" : "← Назад в каталог";
 
     app.innerHTML = `
       <section class="screen">
-        <a class="back-link" href="#/catalog">← Назад в каталог</a>
+        <a class="back-link" href="${backHref}">${backLabel}</a>
         <div class="detail">
           <div class="detail__poster">${posterHTML(t)}</div>
           <div class="detail__info">
@@ -681,7 +700,7 @@
             </div>
             <div class="detail__actions">
               <button class="btn ${fav ? "btn--primary" : "btn--soft"}" data-fav="${esc(t.id)}" type="button">${fav ? "В избранном" : "В избранное"}</button>
-              <a class="btn btn--ghost" href="#/catalog">К списку</a>
+              <a class="btn btn--ghost" href="${backHref}">К списку</a>
             </div>
           </div>
         </div>
@@ -859,7 +878,7 @@
                 <div class="fav-item__note">${note ? esc(note) : '<span class="muted">Заметок пока нет</span>'}</div>
               </div>
               <div class="fav-item__actions">
-                <a class="btn btn--soft btn--sm" href="#/title/${encodeURIComponent(t.id)}">Открыть</a>
+                <a class="btn btn--soft btn--sm" href="#/title/${encodeURIComponent(t.id)}/fav">Открыть</a>
                 <button class="btn btn--danger btn--sm" data-unfav="${esc(t.id)}" type="button">Убрать</button>
               </div>
             </article>`;
