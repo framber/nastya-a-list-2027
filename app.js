@@ -324,7 +324,7 @@
   }
 
   function renderNotNastya() {
-    const name = esc(SF_CONFIG.name);
+    const name = esc(SF_CONFIG.nameAcc || "Настю");
     app.innerHTML = `
       <section class="screen welcome">
         ${garlandHTML()}
@@ -641,6 +641,8 @@
     if (url.includes("okko.tv")) return "Смотреть на Okko";
     if (url.includes("rutube")) return "Смотреть на RUTUBE";
     if (url.includes("ivi")) return "Смотреть на ivi";
+    if (url.includes("youtube.com") || url.includes("youtu.be")) return "Смотреть на YouTube";
+    if (url.includes("deep-ent")) return "Смотреть на DEEP";
     return "Открыть страницу тайтла";
   }
 
