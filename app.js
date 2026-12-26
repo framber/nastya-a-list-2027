@@ -293,18 +293,18 @@
 
   /* ---------- Приветствие ---------- */
   function renderWelcome() {
-    const name = esc(SF_CONFIG.nameGen || SF_CONFIG.name);
     const hint = state.confirmed
       ? `<p class="welcome__hint"><a href="#/menu">← Вернуться в меню</a></p>`
-      : `<p class="welcome__hint">Если что, тут всё по-честному: подарок один и предназначен только ей.</p>`;
+      : `<p class="welcome__hint">Если что, тут всё по-честному: подарок один и предназначен только ей</p>`;
     app.innerHTML = `
       <section class="screen welcome">
         ${garlandHTML()}
         <span class="welcome__badge">${svgIcon("gift", 14)} Подарок доставлен</span>
         <div class="welcome__card">
           <span class="welcome__emoji">${svgIcon("snowflake", 46)}</span>
-          <h1>Этот подарок<br>для <span class="welcome__name">${name}</span></h1>
-          <p class="welcome__lead">Ты — Настя?</p>
+          <div class="welcome__kanji" lang="ja">こんにちは</div>
+          <h1><span class="welcome__name">Коннчива!</span></h1>
+          <p class="welcome__lead">Вы Анастасия?</p>
           <div class="welcome__actions">
             <button class="btn btn--primary" data-action="yes" type="button">Да, это я</button>
             <button class="btn btn--ghost" data-action="no" type="button">Нет</button>
@@ -331,11 +331,12 @@
         <span class="welcome__badge">Проверка адресата</span>
         <div class="welcome__card">
           <span class="welcome__emoji">${svgIcon("snowflake", 46)}</span>
-          <h1>Точно ли вы Настя,<br>уважаемая госпожа / господин?</h1>
-          <p class="welcome__lead">Позовите ${name} — этот подарок ждёт именно её.</p>
+          <div class="welcome__kanji" lang="ja">すみません</div>
+          <h1>Сумимасен, незнакомец-сан</h1>
+          <p class="welcome__lead">Позовите пожалуйста ${name} — этот подарок ждёт именно её.</p>
           <div class="welcome__actions">
-            <button class="btn btn--primary" data-action="iam" type="button">Я Настя</button>
-            <button class="btn btn--ghost" data-action="back" type="button">Назад</button>
+            <button class="btn btn--primary" data-action="iam" type="button">Это Я</button>
+            <button class="btn btn--ghost" data-action="no" type="button">Нет, это не я</button>
           </div>
         </div>
         <div class="welcome__steps" aria-hidden="true"><span></span><span class="is-active"></span><span></span></div>
@@ -345,9 +346,54 @@
       save();
       location.hash = "#/congrats";
     });
-    $('[data-action="back"]', app).addEventListener("click", () => {
+    $('[data-action="no"]', app).addEventListener("click", () => {
+      location.hash = "#/not-nastya-2";
+    });
+  }
+
+  function renderNotNastya2() {
+    app.innerHTML = `
+      <section class="screen welcome">
+        ${garlandHTML()}
+        <span class="welcome__badge">Последний шанс</span>
+        <div class="welcome__card">
+          <span class="welcome__emoji">${svgIcon("snowflake", 46)}</span>
+          <h1>Очень жаль</h1>
+          <p class="welcome__lead">Тогда мне придётся уничтожить подарок, простите, может все-таки позовёте Настю?</p>
+          <div class="welcome__actions">
+            <button class="btn btn--primary" data-action="iam" type="button">Настя тут.</button>
+            <button class="btn btn--danger" data-action="destroy" type="button">Уничтожение.</button>
+          </div>
+        </div>
+        <div class="welcome__steps" aria-hidden="true"><span></span><span></span><span class="is-active"></span></div>
+      </section>`;
+    $('[data-action="iam"]', app).addEventListener("click", () => {
+      state.confirmed = true;
+      save();
+      location.hash = "#/congrats";
+    });
+    $('[data-action="destroy"]', app).addEventListener("click", () => {
+      location.hash = "#/destroyed";
+    });
+  }
+
+  function renderDestroyed() {
+    app.innerHTML = `
+      <section class="destroyed" aria-label="Подарок уничтожен">
+        <div class="bsod">
+          <div class="bsod__face">:(</div>
+          <p class="bsod__title">Подарок столкнулся с проблемой и был уничтожен.</p>
+          <p class="bsod__text">Настя не подтвердила свою личность — и конфетти сделали своё дело.</p>
+          <p class="bsod__text">Сбор данных об ошибке: 100%</p>
+          <p class="bsod__code">Код остановки: GIFT_DESTROYED</p>
+          <button class="bsod__revive" data-action="revive" type="button">Воскрешение</button>
+        </div>
+        <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+      </section>`;
+    $('[data-action="revive"]', app).addEventListener("click", () => {
       location.hash = "#/welcome";
     });
+    initConfetti();
   }
 
   function renderCongrats() {
@@ -922,7 +968,7 @@
   }
 
   function updateChrome(name) {
-    const intro = name === "welcome" || name === "not-nastya" || name === "congrats";
+    const intro = name === "welcome" || name === "not-nastya" || name === "not-nastya-2" || name === "destroyed" || name === "congrats";
     const showChrome = state.confirmed && !intro;
     topbar.hidden = !showChrome;
     footer.hidden = !showChrome;
@@ -947,7 +993,8 @@
       return;
     }
 
-    if (!state.confirmed && name !== "welcome" && name !== "not-nastya") {
+    const introNames = ["welcome", "not-nastya", "not-nastya-2", "destroyed"];
+    if (!state.confirmed && !introNames.includes(name)) {
       location.replace("#/welcome");
       return;
     }
@@ -957,6 +1004,8 @@
     switch (name) {
       case "welcome": return renderWelcome();
       case "not-nastya": return renderNotNastya();
+      case "not-nastya-2": return renderNotNastya2();
+      case "destroyed": return renderDestroyed();
       case "congrats": return renderCongrats();
       case "menu": return renderMenu();
       case "moods": return renderMoods();
@@ -1083,6 +1132,129 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop();
       else start();
+    });
+  }
+
+  /* ---------- Конфетти для экрана уничтожения ---------- */
+  function initConfetti() {
+    const canvas = document.getElementById("confetti");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const COLORS = ["#ff8fb1", "#f5c56b", "#7fd6ff", "#a78bfa", "#7ef0b2", "#ff6b6b", "#fff3b0", "#ffa94d"];
+
+    let w = 0;
+    let h = 0;
+    let parts = [];
+    let raf = null;
+    let last = 0;
+    let startedAt = 0;
+    let nextBurst = 0;
+    let staticMode = false;
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function burst(cx, cy, count, power) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.15;
+        const speed = power * (0.35 + Math.random() * 0.9);
+        parts.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          g: 0.00042 + Math.random() * 0.00028,
+          w: 5 + Math.random() * 7,
+          h: 8 + Math.random() * 9,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.014,
+          color: COLORS[(Math.random() * COLORS.length) | 0],
+          shape: Math.random() < 0.25 ? "circle" : Math.random() < 0.5 ? "ribbon" : "rect",
+          life: 1
+        });
+      }
+    }
+
+    function spawn() {
+      // Салют из трёх точек: центр, левая и правая нижние части экрана.
+      burst(w * 0.5, h * 0.55, 150, 0.55);
+      burst(w * 0.18, h * 0.8, 110, 0.5);
+      burst(w * 0.82, h * 0.8, 110, 0.5);
+    }
+
+    function frame(t) {
+      const dt = Math.min(40, t - last || 16);
+      last = t;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of parts) {
+        p.vy += p.g * dt * dt * 0.55;
+        p.vx *= 0.992;
+        p.x += p.vx * dt * 0.09;
+        p.y += p.vy * dt * 0.09;
+        p.rot += p.vr * dt;
+        p.life -= dt * 0.00016;
+        if (p.y > h + 30 || p.life <= 0) continue;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.color;
+        if (p.shape === "circle") {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === "ribbon") {
+          ctx.fillRect(-p.w * 0.35, -p.h * 0.8, p.w * 0.7, p.h * 1.6);
+          ctx.fillStyle = "rgba(255,255,255,0.35)";
+          ctx.fillRect(-p.w * 0.35, -p.h * 0.8, p.w * 0.7, p.h * 0.35);
+        } else {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      }
+      parts = parts.filter((p) => p.y < h + 30 && p.life > 0);
+      // Новые залпы в первые 1.5 секунды.
+      const elapsed = t - startedAt;
+      if (elapsed < 1500 && parts.length < 500) {
+        if (!nextBurst || t > nextBurst) {
+          nextBurst = t + 260 + Math.random() * 240;
+          burst(w * (0.2 + Math.random() * 0.6), h * (0.35 + Math.random() * 0.35), 70, 0.45);
+        }
+      }
+      if (staticMode) return;
+      if (!document.body.contains(canvas)) {
+        window.cancelAnimationFrame(raf);
+        raf = null;
+        return;
+      }
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    resize();
+    spawn();
+    if (reduce) {
+      // При отключённой анимации рисуем один статичный кадр.
+      staticMode = true;
+      last = 0;
+      frame(16);
+      return;
+    }
+    startedAt = performance.now();
+    last = startedAt;
+    raf = window.requestAnimationFrame(frame);
+
+    window.addEventListener("resize", () => {
+      resize();
     });
   }
 
